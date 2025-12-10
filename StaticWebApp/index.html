@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Token Authentication</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #666;
+            margin: 10px 0 0 0;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .status.loading {
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #90caf9;
+        }
+
+        .status.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #81c784;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef5350;
+        }
+
+        .token-info {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .token-info h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .token-info p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Email Token Authentication</h1>
+            <p>Secure access through email verification</p>
+        </div>
+
+        <!-- Token Generation Form -->
+        <div id="generateSection">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email address" required>
+            </div>
+            <div class="form-group">
+                <label for="id">ID</label>
+                <input type="text" id="id" placeholder="Enter your ID" required>
+            </div>
+            <div class="form-group">
+                <label for="entraGroupId">Entra Group ID</label>
+                <input type="text" id="entraGroupId" placeholder="Enter Entra Group ID" required>
+            </div>
+            <button class="btn" onclick="generateToken()">Generate Authentication Link</button>
+        </div>
+
+        <!-- Token Validation Section -->
+        <div id="validateSection" class="hidden">
+            <div class="token-info">
+                <h3>Token Information</h3>
+                <p><strong>Email:</strong> <span id="tokenEmail"></span></p>
+                <p><strong>Token:</strong> <span id="tokenValue"></span></p>
+                <p><strong>Expires:</strong> <span id="tokenExpiry"></span></p>
+            </div>
+            <button class="btn" onclick="validateToken()">Validate Token</button>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="status" class="status hidden"></div>
+
+        <!-- Success Section -->
+        <div id="successSection" class="hidden">
+            <div class="status success">
+                ✅ Authentication successful! You now have access to the application.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - Update these URLs to match your deployed Azure Functions
+        const API_BASE_URL = 'http://localhost:7071/api'; // Change to your Azure Functions URL
+        
+        // Parse URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const tokenFromUrl = urlParams.get('token');
+        const emailFromUrl = urlParams.get('email');
+
+        // Initialize the page
+        window.onload = function() {
+            if (tokenFromUrl && emailFromUrl) {
+                showValidationSection(tokenFromUrl, emailFromUrl);
+                validateToken();
+            }
+        };
+
+        async function generateToken() {
+            const email = document.getElementById('email').value.trim();
+            const id = document.getElementById('id').value.trim();
+            const entraGroupId = document.getElementById('entraGroupId').value.trim();
+
+            if (!email) {
+                showStatus('Please enter a valid email address', 'error');
+                return;
+            }
+
+            if (!id) {
+                showStatus('Please enter a valid ID', 'error');
+                return;
+            }
+
+            if (!entraGroupId) {
+                showStatus('Please enter a valid Entra Group ID', 'error');
+                return;
+            }
+
+            showStatus('Generating authentication link...', 'loading');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/token/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        id: id,
+                        entraGroupId: entraGroupId,
+                        expirationHours: 24
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showStatus(`✅ Authentication link generated! <br><a href="${result.link}" target="_blank">${result.link}</a>`, 'success');
+                } else {
+                    showStatus(`❌ Error: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error generating token:', error);
+                let errorMessage = '❌ Failed to generate token. ';
+                if (error.message) {
+                    errorMessage += `Error: ${error.message}`;
+                } else {
+                    errorMessage += 'Please check if Azure Functions are running on http://localhost:7071';
+                }
+                showStatus(errorMessage, 'error');
+            }
+        }
+
+        async function validateToken() {
+            const token = tokenFromUrl || document.getElementById('tokenValue').textContent;
+            const email = emailFromUrl || document.getElementById('tokenEmail').textContent;
+
+            if (!token || !email) {
+                showStatus('❌ Missing token or email information', 'error');
+                return;
+            }
+
+            showStatus('Validating token...', 'loading');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/token/validate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        token: token,
+                        email: email
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.isValid) {
+                    document.getElementById('validateSection').classList.add('hidden');
+                    document.getElementById('generateSection').classList.add('hidden');
+                    document.getElementById('successSection').classList.remove('hidden');
+                    showStatus('✅ Token validated successfully!', 'success');
+                    
+                    // Redirect to your main application after successful validation
+                    // setTimeout(() => {
+                    //     window.location.href = '/app';
+                    // }, 2000);
+                } else {
+                    showStatus(`❌ ${result.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error validating token:', error);
+                showStatus('❌ Failed to validate token. Please try again.', 'error');
+            }
+        }
+
+        function showValidationSection(token, email) {
+            document.getElementById('generateSection').classList.add('hidden');
+            document.getElementById('validateSection').classList.remove('hidden');
+            document.getElementById('tokenEmail').textContent = email;
+            document.getElementById('tokenValue').textContent = token;
+            
+            // You might want to hide the full token for security
+            const shortToken = token.length > 16 ? token.substring(0, 16) + '...' : token;
+            document.getElementById('tokenValue').textContent = shortToken;
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = type === 'loading' ? `<div class="spinner"></div>${message}` : message;
+            statusDiv.className = `status ${type}`;
+            statusDiv.classList.remove('hidden');
+            
+            if (type !== 'loading') {
+                setTimeout(() => {
+                    statusDiv.classList.add('hidden');
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>

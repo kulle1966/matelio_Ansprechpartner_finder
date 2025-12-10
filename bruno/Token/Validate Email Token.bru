@@ -1,0 +1,50 @@
+meta {
+  name: Validate Email Token
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/token/validate-email
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "token": "{{generatedToken}}",
+    "email": "{{testEmail}}"
+  }
+}
+
+docs {
+  # Validate Email Token
+  
+  Validiert ob ein Token gültig ist und zur angegebenen Email gehört.
+  Ähnlich wie Validate Token, aber mit fokussierter Email-Validierung.
+  
+  ## Request Body
+  - **token**: Der zu validierende Token (required)
+  - **email**: Die zu validierende E-Mail-Adresse (required)
+  
+  ## Response
+  - **success**: boolean
+  - **message**: string
+  - **isValid**: boolean
+  - **email**: string
+  - **id**: string
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Response indicates success", function() {
+    expect(res.body.success).to.be.true;
+  });
+}

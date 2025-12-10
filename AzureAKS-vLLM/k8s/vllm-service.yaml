@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-service
+  namespace: vllm
+  labels:
+    app: vllm
+spec:
+  type: LoadBalancer
+  selector:
+    app: vllm
+  ports:
+  - port: 8000
+    targetPort: 8000
+    protocol: TCP
+    name: http
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800  # 3 Stunden
+---
+# Optional: ClusterIP Service für internen Zugriff
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-service-internal
+  namespace: vllm
+  labels:
+    app: vllm
+spec:
+  type: ClusterIP
+  selector:
+    app: vllm
+  ports:
+  - port: 8000
+    targetPort: 8000
+    protocol: TCP
+    name: http

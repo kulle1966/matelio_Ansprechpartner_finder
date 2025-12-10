@@ -1,0 +1,171 @@
+# ============================================================================
+# vLLM Helm Chart - Default Values
+# ============================================================================
+
+# Modell-Konfiguration
+model:
+  # HuggingFace Model Name
+  name: "meta-llama/Llama-3.1-8B-Instruct"
+  # Alternative Modelle:
+  # name: "mistralai/Mistral-7B-Instruct-v0.3"
+  # name: "microsoft/Phi-3-mini-128k-instruct"
+  # name: "google/gemma-7b-it"
+  
+  # Max Context Length
+  maxModelLen: 8192
+  
+  # Data Type (auto, float16, bfloat16)
+  dtype: "auto"
+  
+  # GPU Memory Utilization (0.0 - 1.0)
+  gpuMemoryUtilization: 0.9
+  
+  # Tensor Parallel Size (Anzahl GPUs pro Replica)
+  tensorParallelSize: 1
+  
+  # KV-Cache Data Type
+  kvCacheDtype: "auto"
+  
+  # Max gleichzeitige Sequences
+  maxNumSeqs: 256
+
+# HuggingFace Token für private Modelle
+huggingface:
+  # Token wird als Secret erstellt
+  token: ""
+  # Alternativ: existierendes Secret verwenden
+  existingSecret: ""
+  existingSecretKey: "token"
+
+# Container Image
+image:
+  repository: vllm/vllm-openai
+  tag: latest
+  pullPolicy: Always
+
+# Replica-Anzahl
+replicaCount: 1
+
+# Service-Konfiguration
+service:
+  type: LoadBalancer
+  # Alternative: ClusterIP, NodePort
+  port: 8000
+  annotations: {}
+  # Azure-spezifische Annotations:
+  # service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+
+# Ingress-Konfiguration
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: vllm.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: vllm-tls
+      hosts:
+        - vllm.example.com
+
+# GPU-Ressourcen
+resources:
+  requests:
+    nvidia.com/gpu: 1
+    memory: "16Gi"
+    cpu: "4"
+  limits:
+    nvidia.com/gpu: 1
+    memory: "32Gi"
+    cpu: "8"
+
+# Node Selector für GPU-Nodes
+nodeSelector:
+  accelerator: nvidia
+  workload: gpu
+
+# Tolerations für GPU-Taints
+tolerations:
+  - key: sku
+    operator: Equal
+    value: gpu
+    effect: NoSchedule
+
+# Affinity Rules
+affinity: {}
+
+# Health Checks
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 300
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 60
+  periodSeconds: 10
+  timeoutSeconds: 5
+  successThreshold: 1
+  failureThreshold: 3
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 30
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 20  # 20 * 30s = 10 Minuten
+
+# Horizontal Pod Autoscaler
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# Pod Security Context
+podSecurityContext: {}
+  # fsGroup: 2000
+
+# Container Security Context
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+# Environment Variables
+env: []
+  # - name: VLLM_WORKER_MULTIPROC_METHOD
+  #   value: "spawn"
+
+# ConfigMap für zusätzliche Konfiguration
+configMap:
+  enabled: false
+  data: {}
+
+# ServiceAccount
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# Pod Annotations
+podAnnotations: {}
+
+# Pod Labels
+podLabels: {}

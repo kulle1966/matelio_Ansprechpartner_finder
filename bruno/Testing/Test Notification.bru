@@ -1,0 +1,47 @@
+meta {
+  name: Test Notification
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/test/notification
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "testMessage": "Test notification from Bruno",
+    "timestamp": "{{now}}"
+  }
+}
+
+docs {
+  # Test Notification
+  
+  Testet die Benachrichtigungs-API Integration.
+  
+  ## Request Body
+  - **testMessage**: Test-Nachricht (optional)
+  - **timestamp**: Zeitstempel (optional)
+  
+  ## Response
+  - **success**: boolean
+  - **message**: string
+  - **notificationSent**: boolean
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Response has success property", function() {
+    expect(res.body.success).to.be.a('boolean');
+  });
+}

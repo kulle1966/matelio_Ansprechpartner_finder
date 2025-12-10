@@ -1,0 +1,71 @@
+meta {
+  name: Generate Token
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/token/generate
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "max.mustermann@example.com",
+    "id": "CUSTOMER_001",
+    "entraGroupId": "sales-team",
+    "expirationHours": 24
+  }
+}
+
+docs {
+  # Generate Token
+  
+  Generiert einen sicheren Token für Email-basierte Authentifizierung.
+  
+  ## Request Body
+  - **email**: E-Mail-Adresse des Benutzers (required)
+  - **id**: Kunden-/Tenant-ID (required)
+  - **entraGroupId**: Entra-Gruppenidentifikator (required)
+  - **expirationHours**: Token-Gültigkeit in Stunden (optional, default: 24)
+  
+  ## Response
+  - **success**: boolean
+  - **message**: string
+  - **link**: Vollständige URL für Benutzerregistrierung
+  - **expiresAt**: Token-Ablaufzeit (ISO 8601)
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Response has success property", function() {
+    expect(res.body.success).to.be.true;
+  });
+  
+  test("Response has link", function() {
+    expect(res.body.link).to.be.a('string');
+    expect(res.body.link).to.include('token=');
+  });
+  
+  test("Response has expiresAt", function() {
+    expect(res.body.expiresAt).to.be.a('string');
+  });
+}
+
+script:post-response {
+  // Extract token from link for use in other requests
+  if (res.body && res.body.link) {
+    const url = new URL(res.body.link);
+    const token = url.searchParams.get('token');
+    bru.setVar("generatedToken", token);
+    bru.setVar("testEmail", req.body.email);
+  }
+}

@@ -1,0 +1,99 @@
+# Azure Functions
+AzureFunctions/bin/
+AzureFunctions/obj/
+AzureFunctions/.vs/
+AzureFunctions/.vscode/
+AzureFunctions/publish/
+AzureFunctions/__blobstorage__/
+AzureFunctions/__queuestorage__/
+AzureFunctions/__azurite_db*__.json
+*.user
+
+# Sensitive configuration files
+local.settings.json
+*.local.settings.json
+
+# .NET
+*.swp
+*.*~
+project.lock.json
+.DS_Store
+*.pyc
+nupkg/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+
+# Azure
+*.azurewebsites.net
+.azure/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+*.iml
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node (falls später verwendet)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Backup files
+*.bak
+backup-*/
+
+# Deployment artifacts
+deploy.zip
+*.zip
+
+# Azure Storage Emulator
+__blobstorage__/
+__queuestorage__/
+__azurite_db*__.json
+
+# Bruno (API Testing Tool) - nur lokale Environments optional excluden
+# bruno/environments/*.local.bru
+
+# Credentials und Keys
+*.pfx
+*.p12
+appsettings.Development.json
+secrets.json
+
+# Compiled Static Files (optional, wenn du Build-Prozess hast)
+StaticWebApp/dist/
+StaticWebApp/build/

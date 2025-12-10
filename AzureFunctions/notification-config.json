@@ -1,0 +1,22 @@
+{
+  "NotificationApi": {
+    "Enabled": true,
+    "BaseUrl": "https://colleague-api.example.com",
+    "Endpoints": {
+      "NewEntry": "/api/notifications/new-entry",
+      "UpdateEntry": "/api/notifications/update-entry"
+    },
+    "Authentication": {
+      "Type": "ApiKey",
+      "HeaderName": "X-API-Key",
+      "ApiKey": "your-api-key-here"
+    },
+    "Timeout": 10000,
+    "RetryAttempts": 3,
+    "RetryDelay": 1000
+  },
+  "Logging": {
+    "LogNotificationCalls": true,
+    "LogLevel": "Information"
+  }
+}

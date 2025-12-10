@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benutzer Registrierung - Microsoft Style</title>
+    <link href="https://res.cdn.office.net/files/fabric-cdn-prod_20230815.002/office-ui-fabric-core/11.0.0/css/fabric.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --ms-color-themePrimary: #0078d4;
+            --ms-color-themeLighterAlt: #eff6fc;
+            --ms-color-themeLighter: #deecf9;
+            --ms-color-themeLight: #c7e0f4;
+            --ms-color-themeTertiary: #71afe5;
+            --ms-color-themeSecondary: #2b88d8;
+            --ms-color-themeDarkAlt: #106ebe;
+            --ms-color-themeDark: #005a9e;
+            --ms-color-themeDarker: #004578;
+            --ms-color-neutralLighterAlt: #faf9f8;
+            --ms-color-neutralLighter: #f3f2f1;
+            --ms-color-neutralLight: #edebe9;
+            --ms-color-neutralQuaternaryAlt: #e1dfdd;
+            --ms-color-neutralQuaternary: #d0d0d0;
+            --ms-color-neutralTertiaryAlt: #c8c6c4;
+            --ms-color-neutralTertiary: #a19f9d;
+            --ms-color-neutralSecondary: #605e5c;
+            --ms-color-neutralPrimaryAlt: #3b3a39;
+            --ms-color-neutralPrimary: #323130;
+            --ms-color-neutralDark: #201f1e;
+            --ms-color-black: #000000;
+            --ms-color-white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
+            background: var(--ms-color-neutralLighterAlt);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.4;
+        }
+
+        /* Help Button */
+        .ms-help-button {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--ms-color-themePrimary);
+            border: none;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        .ms-help-button:hover {
+            background: var(--ms-color-themeDarker);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.18);
+            transform: translateY(-1px);
+        }
+
+        /* Popup Modal */
+        .ms-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .ms-modal-content {
+            background-color: var(--ms-color-white);
+            margin: 10% auto;
+            padding: 32px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.14);
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        .ms-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--ms-color-neutralQuaternaryAlt);
+        }
+
+        .ms-modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--ms-color-neutralPrimary);
+            margin: 0;
+        }
+
+        .ms-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            font-weight: normal;
+            color: var(--ms-color-neutralSecondary);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .ms-close:hover {
+            background: var(--ms-color-neutralLighter);
+            color: var(--ms-color-neutralPrimary);
+        }
+
+        .ms-modal-body {
+            color: var(--ms-color-neutralPrimary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(-20px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+
+        .ms-container {
+            background: var(--ms-color-white);
+            border-radius: 8px;
+            box-shadow: 0 6.4px 14.4px 0 rgba(0, 0, 0, 0.132), 0 1.2px 3.6px 0 rgba(0, 0, 0, 0.108);
+            width: 100%;
+            max-width: 440px;
+            padding: 44px;
+            position: relative;
+        }
+
+        .ms-header {
+            text-align: left;
+            margin-bottom: 36px;
+        }
+
+        .ms-logo {
+            margin-bottom: 24px;
+        }
+
+        .ms-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--ms-color-neutralPrimary);
+            margin-bottom: 8px;
+            line-height: 28px;
+        }
+
+        .ms-subtitle {
+            font-size: 15px;
+            color: var(--ms-color-neutralSecondary);
+            font-weight: 400;
+            line-height: 20px;
+        }
+
+        .ms-form-section {
+            margin-bottom: 24px;
+        }
+
+        .ms-section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ms-color-neutralPrimary);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--ms-color-neutralQuaternaryAlt);
+        }
+
+        .ms-field {
+            margin-bottom: 20px;
+        }
+
+        .ms-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ms-color-neutralPrimary);
+            margin-bottom: 8px;
+        }
+
+        .ms-input, .ms-select {
+            width: 100%;
+            height: 32px;
+            padding: 0 12px;
+            border: 1px solid var(--ms-color-neutralQuaternary);
+            border-radius: 2px;
+            font-size: 14px;
+            color: var(--ms-color-neutralPrimary);
+            background: var(--ms-color-white);
+            transition: border-color 0.15s ease;
+        }
+
+        .ms-input:focus, .ms-select:focus {
+            outline: none;
+            border-color: var(--ms-color-themePrimary);
+            box-shadow: inset 0 0 0 1px var(--ms-color-themePrimary);
+        }
+
+        .ms-input::placeholder {
+            color: var(--ms-color-neutralTertiary);
+        }
+
+        .ms-button {
+            width: 100%;
+            height: 32px;
+            background: var(--ms-color-themePrimary);
+            color: var(--ms-color-white);
+            border: 1px solid var(--ms-color-themePrimary);
+            border-radius: 2px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+            margin-bottom: 16px;
+        }
+
+        .ms-button:hover {
+            background: var(--ms-color-themeDarkAlt);
+            border-color: var(--ms-color-themeDarkAlt);
+        }
+
+        .ms-button:active {
+            background: var(--ms-color-themeDark);
+            border-color: var(--ms-color-themeDark);
+        }
+
+        .ms-button:disabled {
+            background: var(--ms-color-neutralQuaternaryAlt);
+            border-color: var(--ms-color-neutralQuaternaryAlt);
+            color: var(--ms-color-neutralTertiary);
+            cursor: not-allowed;
+        }
+
+        .ms-message {
+            padding: 12px 16px;
+            border-radius: 2px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            border-left: 4px solid;
+            display: none;
+        }
+
+        .ms-message.show {
+            display: block;
+        }
+
+        .ms-message.success {
+            background: #dff6dd;
+            border-left-color: #107c10;
+            color: #107c10;
+        }
+
+        .ms-message.error {
+            background: #fde7e9;
+            border-left-color: #d13438;
+            color: #a4262c;
+        }
+
+        .ms-message.info {
+            background: #f3f9fd;
+            border-left-color: var(--ms-color-themePrimary);
+            color: var(--ms-color-themeDark);
+        }
+
+        .ms-message.warning {
+            background: #fff4ce;
+            border-left-color: #ffb900;
+            color: #8a5e00;
+        }
+
+        .ms-required {
+            color: #d13438;
+        }
+
+        .ms-form-hidden {
+            display: none;
+        }
+
+        .ms-form-visible {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ms-progress {
+            display: flex;
+            margin-bottom: 24px;
+        }
+
+        .ms-progress-step {
+            flex: 1;
+            height: 4px;
+            background: var(--ms-color-neutralQuaternaryAlt);
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+
+        .ms-progress-step:last-child {
+            margin-right: 0;
+        }
+
+        .ms-progress-step.active {
+            background: var(--ms-color-themePrimary);
+        }
+
+        .ms-icon {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .ms-security-info {
+            background: var(--ms-color-neutralLighterAlt);
+            padding: 16px;
+            border-radius: 4px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            color: var(--ms-color-neutralSecondary);
+        }
+
+        .ms-security-info .ms-icon {
+            color: var(--ms-color-themePrimary);
+        }
+    </style>
+</head>
+<body>
+    <div class="ms-container">
+        <!-- Help Button -->
+        <button class="ms-help-button" onclick="showHelpModal()" title="Hilfe">
+            ?
+        </button>
+        <!-- Matelio Logo -->
+        <div class="ms-logo">
+            <div style="
+                width: 80px; 
+                height: 80px; 
+                background: #2c4964; 
+                border-radius: 6px; 
+                display: flex; 
+                flex-direction: column;
+                align-items: center; 
+                justify-content: center;
+                box-shadow: 0 2px 8px rgba(44, 73, 100, 0.3);
+            ">
+                <!-- Netzwerk Symbol -->
+                <svg width="24" height="24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 6px;">
+                    <!-- Oberer Knoten -->
+                    <circle cx="60" cy="25" r="8" fill="white"/>
+                    <!-- Linker unterer Knoten -->
+                    <circle cx="25" cy="85" r="8" fill="white"/>
+                    <!-- Rechter unterer Knoten -->
+                    <circle cx="95" cy="85" r="8" fill="white"/>
+                    <!-- Verbindungslinien -->
+                    <line x1="60" y1="33" x2="25" y2="77" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="60" y1="33" x2="95" y2="77" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="33" y1="85" x2="87" y2="85" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                
+                <!-- Matelio Text -->
+                <div style="color: white; text-align: center;">
+                    <div style="
+                        font-size: 11px; 
+                        font-weight: 700; 
+                        margin-bottom: 2px;
+                        letter-spacing: -0.2px;
+                    ">Matelio</div>
+                    <div style="
+                        font-size: 6px; 
+                        font-weight: 400; 
+                        letter-spacing: 0.3px;
+                        opacity: 0.9;
+                    ">Integrate. Collaborate. Elevate.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div class="ms-header">
+            <h1 class="ms-title">Weiterleitung an den relevanten Benutzer.</h1>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="ms-progress">
+            <div class="ms-progress-step active" id="progress-step-1"></div>
+            <div class="ms-progress-step" id="progress-step-2"></div>
+        </div>
+
+        <!-- Security Info -->
+        <div class="ms-security-info">
+            <svg class="ms-icon" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 1L3 3v3c0 3.3 2.7 6 6 6s6-2.7 6-6V3l-5-2zm3 8H5V7h6v2z"/>
+            </svg>
+            Ihre Daten werden sicher verschlüsselt übertragen und gespeichert.
+        </div>
+
+        <!-- Messages -->
+        <div id="ms-message" class="ms-message"></div>
+
+        <!-- Schritt 1: Email Validierung -->
+        <div id="validation-section" class="ms-form-section">
+            <h2 class="ms-section-title">
+                <svg class="ms-icon" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M2 3h12v10H2V3zm1 1v8h10V4H3zm1 1h8v1H4V5zm0 2h6v1H4V7z"/>
+                </svg>
+                E-Mail Validierung
+            </h2>
+            <div class="ms-field">
+                <label class="ms-label" for="email">
+                    E-Mail-Adresse <span class="ms-required">*</span>
+                </label>
+                <input type="email" id="email" class="ms-input" placeholder="ihre.email@example.com" required>
+            </div>
+            <button type="button" class="ms-button" onclick="validateToken()">E-Mail validieren</button>
+        </div>
+
+        <!-- Schritt 2: Benutzer Formular -->
+        <div id="user-form-section" class="ms-form-section ms-form-hidden">
+            <h2 class="ms-section-title">
+                <svg class="ms-icon" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 8a3 3 0 100-6 3 3 0 000 6zM8 10c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+                Persönliche Angaben
+            </h2>
+            <div class="ms-field">
+                <label class="ms-label" for="firstName">
+                    Vorname <span class="ms-required">*</span>
+                </label>
+                <input type="text" id="firstName" class="ms-input" placeholder="Max" required>
+            </div>
+            <div class="ms-field">
+                <label class="ms-label" for="lastName">
+                    Nachname <span class="ms-required">*</span>
+                </label>
+                <input type="text" id="lastName" class="ms-input" placeholder="Mustermann" required>
+            </div>
+            <div class="ms-field">
+                <label class="ms-label" for="category">
+                    Kategorie <span class="ms-required">*</span>
+                </label>
+                <select id="category" class="ms-select" required>
+                    <option value="">Bitte wählen...</option>
+                    <option value="Mitarbeiter">Mitarbeiter</option>
+                    <option value="Sonstiges">Sonstiges</option>
+                </select>
+            </div>
+            <div class="ms-field">
+                <label class="ms-label" for="userEmail">
+                    Ihre E-Mail-Adresse <span class="ms-required">*</span>
+                </label>
+                <input type="email" id="userEmail" class="ms-input" placeholder="ihre.neue.email@example.com" required>
+            </div>
+            <button type="button" class="ms-button" onclick="saveUserData()">
+                <svg class="ms-icon" viewBox="0 0 16 16" fill="currentColor" style="margin-right: 4px;">
+                    <path d="M13 3H3v10h10V3zM4 4h8v8H4V4zm2 2v4h4V6H6z"/>
+                </svg>
+                Registrierung abschließen
+            </button>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="ms-modal">
+        <div class="ms-modal-content">
+            <div class="ms-modal-header">
+                <h2 class="ms-modal-title">Hilfe & Informationen</h2>
+                <button class="ms-close" onclick="closeHelpModal()">&times;</button>
+            </div>
+            <div class="ms-modal-body" id="helpContent">
+                <p><strong>Willkommen zur Benutzer-Weiterleitung!</strong></p>
+                <p>Diese Anwendung hilft Ihnen dabei, den richtigen Ansprechpartner für Ihr Anliegen zu finden.</p>
+                
+                <h3>So funktioniert es:</h3>
+                <ul>
+                    <li><strong>E-Mail eingeben:</strong> Geben Sie Ihre E-Mail-Adresse ein</li>
+                    <li><strong>Token bestätigen:</strong> Bestätigen Sie den erhaltenen Token</li>
+                    <li><strong>Daten vervollständigen:</strong> Füllen Sie die erforderlichen Felder aus</li>
+                    <li><strong>Weiterleitung:</strong> Sie werden automatisch an den passenden Ansprechpartner weitergeleitet</li>
+                </ul>
+                
+                <h3>Benötigen Sie weitere Hilfe?</h3>
+                <p>Kontaktieren Sie unseren Support unter: <a href="mailto:support@matelio.com">support@matelio.com</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuration Script -->
+    <script src="config.js"></script>
+    <script>
+        // Help Modal Functions
+        function showHelpModal() {
+            // Load help content from external config
+            const config = window.APP_CONFIG?.helpContent || CONFIG.helpContent;
+            document.querySelector('.ms-modal-title').textContent = config.title;
+            document.getElementById('helpContent').innerHTML = config.content;
+            
+            // Show modal
+            document.getElementById('helpModal').style.display = 'block';
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeHelpModal() {
+            document.getElementById('helpModal').style.display = 'none';
+            document.body.style.overflow = 'auto'; // Re-enable scrolling
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            const modal = document.getElementById('helpModal');
+            if (event.target === modal) {
+                closeHelpModal();
+            }
+        }
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeHelpModal();
+            }
+        });
+
+        // Fallback configuration if external config fails to load
+        const CONFIG = {
+            helpContent: {
+                title: "Hilfe & Informationen",
+                content: `
+                    <p><strong>Willkommen zur Benutzer-Weiterleitung!</strong></p>
+                    <p>Diese Anwendung hilft Ihnen dabei, den richtigen Ansprechpartner für Ihr Anliegen zu finden.</p>
+                    
+                    <h3>Benötigen Sie weitere Hilfe?</h3>
+                    <p>Kontaktieren Sie unseren Support unter: <a href="mailto:support@matelio.com">support@matelio.com</a></p>
+                `
+            }
+        };
+
+        const API_BASE_URL = window.APP_CONFIG?.api?.baseUrl || 'http://localhost:7071/api';
+        let validatedEmail = '';
+        let validatedToken = '';
+
+        // URL Parameter automatisch auslesen
+        window.addEventListener('load', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tokenFromUrl = urlParams.get('token');
+            
+            if (tokenFromUrl) {
+                validatedToken = tokenFromUrl;
+                showMessage('Token aus URL erfolgreich geladen', 'info');
+            } else {
+                showMessage('Kein Token in der URL gefunden. Bitte verwenden Sie den Link aus der E-Mail.', 'error');
+            }
+        });
+
+        async function validateToken() {
+            const email = document.getElementById('email').value.trim();
+
+            if (!email) {
+                showMessage('Bitte geben Sie Ihre E-Mail-Adresse ein', 'error');
+                return;
+            }
+
+            if (!validatedToken) {
+                showMessage('Kein gültiger Token gefunden. Bitte verwenden Sie den Link aus der E-Mail.', 'error');
+                return;
+            }
+
+            showMessage('E-Mail und Token werden validiert...', 'info');
+            setButtonLoading('validation-section', true);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/token/validate-email`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        token: validatedToken
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    validatedEmail = email;
+                    
+                    showMessage('E-Mail und Token erfolgreich validiert! Sie können nun Ihre Daten eingeben.', 'success');
+                    
+                    // Progress und UI updates
+                    document.getElementById('progress-step-2').classList.add('active');
+                    document.getElementById('validation-section').style.display = 'none';
+                    document.getElementById('user-form-section').classList.remove('ms-form-hidden');
+                    document.getElementById('user-form-section').classList.add('ms-form-visible');
+                } else {
+                    showMessage(`Validierung fehlgeschlagen: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error validating token:', error);
+                showMessage(`Fehler bei der Validierung: ${error.message}`, 'error');
+            } finally {
+                setButtonLoading('validation-section', false);
+            }
+        }
+
+        async function saveUserData() {
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const category = document.getElementById('category').value;
+            const userEmail = document.getElementById('userEmail').value.trim();
+
+            if (!firstName || !lastName || !category || !userEmail) {
+                showMessage('Bitte füllen Sie alle Pflichtfelder aus', 'error');
+                return;
+            }
+
+            showMessage('Ihre Daten werden gespeichert...', 'info');
+            setButtonLoading('user-form-section', true);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/user/save`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: validatedEmail,
+                        token: validatedToken,
+                        firstName: firstName,
+                        lastName: lastName,
+                        category: category,
+                        userEmail: userEmail
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('Registrierung erfolgreich abgeschlossen! Vielen Dank für Ihre Anmeldung.', 'success');
+                    
+                    // Formular disablen
+                    const inputs = document.querySelectorAll('#user-form-section input, #user-form-section select, #user-form-section button');
+                    inputs.forEach(input => input.disabled = true);
+                } else {
+                    showMessage(`Fehler beim Speichern: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error saving user data:', error);
+                showMessage(`Fehler beim Speichern: ${error.message}`, 'error');
+            } finally {
+                setButtonLoading('user-form-section', false);
+            }
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('ms-message');
+            messageDiv.className = `ms-message ${type} show`;
+            messageDiv.innerHTML = getMessageIcon(type) + message;
+
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    if (type !== 'success' || !message.includes('erfolgreich abgeschlossen')) {
+                        messageDiv.classList.remove('show');
+                    }
+                }, 5000);
+            }
+        }
+
+        function getMessageIcon(type) {
+            const icons = {
+                success: '<svg class="ms-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm3.5 5.5L7 11 4.5 8.5l1-1L7 9l3.5-3.5 1 1z"/></svg>',
+                error: '<svg class="ms-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zM5.5 5.5L7 7l-1.5 1.5 1 1L8 8l1.5 1.5 1-1L9 7l1.5-1.5-1-1L8 6 6.5 4.5l-1 1z"/></svg>',
+                info: '<svg class="ms-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 3a1 1 0 110 2 1 1 0 010-2zm-1 4h2v4H7V8z"/></svg>',
+                warning: '<svg class="ms-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L1 15h14L8 1zm0 3a1 1 0 110 2 1 1 0 010-2zm-1 4h2v4H7V8z"/></svg>'
+            };
+            return icons[type] || '';
+        }
+
+        function setButtonLoading(sectionId, loading) {
+            const button = document.querySelector(`#${sectionId} .ms-button`);
+            if (button) {
+                button.disabled = loading;
+                if (loading) {
+                    button.innerHTML = '<svg class="ms-icon" viewBox="0 0 16 16" fill="currentColor" style="animation: spin 1s linear infinite;"><path d="M8 1v2.5A4.5 4.5 0 1112.5 8H15a7 7 0 11-7-7z"/></svg>Wird verarbeitet...';
+                } else {
+                    const originalText = sectionId === 'validation-section' ? 'E-Mail validieren' : 'Registrierung abschließen';
+                    button.innerHTML = originalText;
+                }
+            }
+        }
+
+        // CSS für Spinner Animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

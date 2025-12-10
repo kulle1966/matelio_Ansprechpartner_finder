@@ -1,0 +1,133 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-deployment
+  namespace: vllm
+  labels:
+    app: vllm
+    version: v1
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: vllm
+  template:
+    metadata:
+      labels:
+        app: vllm
+        version: v1
+    spec:
+      # GPU Nodes mit Taint
+      nodeSelector:
+        accelerator: nvidia
+        workload: gpu
+      
+      tolerations:
+      - key: sku
+        operator: Equal
+        value: gpu
+        effect: NoSchedule
+      
+      containers:
+      - name: vllm
+        image: vllm/vllm-openai:latest
+        imagePullPolicy: Always
+        
+        command:
+        - python3
+        - -m
+        - vllm.entrypoints.openai.api_server
+        
+        args:
+        # Modell-Konfiguration
+        - --model
+        - meta-llama/Llama-3.1-8B-Instruct
+        
+        # Server-Konfiguration
+        - --host
+        - 0.0.0.0
+        - --port
+        - "8000"
+        
+        # GPU-Konfiguration
+        - --tensor-parallel-size
+        - "1"  # Anzahl der GPUs
+        
+        # Performance-Optimierung
+        - --dtype
+        - auto  # oder float16, bfloat16
+        - --max-model-len
+        - "8192"  # Max Context Length
+        - --gpu-memory-utilization
+        - "0.9"  # 90% GPU Memory nutzen
+        
+        # KV-Cache Optimierung
+        - --kv-cache-dtype
+        - auto
+        
+        # Batch Processing
+        - --max-num-seqs
+        - "256"  # Maximale Anzahl gleichzeitiger Sequences
+        
+        env:
+        # HuggingFace Token für private Modelle
+        - name: HUGGING_FACE_HUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: huggingface-token
+              key: token
+              optional: true
+        
+        # vLLM Konfiguration
+        - name: VLLM_WORKER_MULTIPROC_METHOD
+          value: spawn
+        
+        ports:
+        - containerPort: 8000
+          protocol: TCP
+          name: http
+        
+        resources:
+          requests:
+            nvidia.com/gpu: 1
+            memory: "16Gi"
+            cpu: "4"
+          limits:
+            nvidia.com/gpu: 1
+            memory: "32Gi"
+            cpu: "8"
+        
+        # Health Checks
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 300  # Model Download Zeit
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 60
+          periodSeconds: 10
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+        
+        # Startup Probe für langsame Model-Downloads
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 20  # 20 * 30s = 10 Minuten

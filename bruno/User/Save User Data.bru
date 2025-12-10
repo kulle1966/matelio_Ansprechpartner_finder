@@ -1,0 +1,66 @@
+meta {
+  name: Save User Data
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/user/save
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{testEmail}}",
+    "token": "{{generatedToken}}",
+    "firstName": "Max",
+    "lastName": "Mustermann",
+    "category": "Vertrieb",
+    "userEmail": "max.mustermann@firma.com",
+    "entraGroupId": "sales-team"
+  }
+}
+
+docs {
+  # Save User Data
+  
+  Speichert Benutzerdaten nach erfolgreicher Token-Validierung.
+  
+  ## Request Body
+  - **email**: Die validierte Email aus dem Token (required)
+  - **token**: Der Token-String (required)
+  - **firstName**: Vorname (required)
+  - **lastName**: Nachname (required)
+  - **category**: Kategorie/Abteilung (required)
+  - **userEmail**: User-Email (required)
+  - **entraGroupId**: Entra Group ID (optional)
+  
+  ## Response
+  - **success**: boolean
+  - **message**: string
+  
+  ## Workflow
+  1. Validiert Token
+  2. Speichert Daten in Azure Table Storage
+  3. Markiert Token als verwendet
+  4. Optional: Benachrichtigt Kollegen-API
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Save was successful", function() {
+    expect(res.body.success).to.be.true;
+  });
+  
+  test("Has success message", function() {
+    expect(res.body.message).to.include('success');
+  });
+}

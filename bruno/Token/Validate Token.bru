@@ -1,0 +1,54 @@
+meta {
+  name: Validate Token
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/token/validate
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "token": "{{generatedToken}}",
+    "email": "{{testEmail}}"
+  }
+}
+
+docs {
+  # Validate Token
+  
+  Validiert ob ein Token gültig ist und zur angegebenen Email gehört.
+  
+  ## Request Body
+  - **token**: Der zu validierende Token (required)
+  - **email**: Die zugehörige E-Mail-Adresse (required)
+  
+  ## Response
+  - **success**: boolean
+  - **message**: string
+  - **isValid**: boolean - Token ist gültig
+  - **email**: string - Zugehörige Email
+  - **id**: string - Tenant/Customer ID
+  - **expiresAt**: Token-Ablaufzeit
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Response has success property", function() {
+    expect(res.body.success).to.be.true;
+  });
+  
+  test("Token is valid", function() {
+    expect(res.body.isValid).to.be.true;
+  });
+}
